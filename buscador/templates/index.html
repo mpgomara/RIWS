@@ -1,68 +1,247 @@
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>ComponentSearch | Buscador de componentes</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='estilos.css') }}">
+
 </head>
 
 <body>
+
     <header>
-        <h1>ComponentSearch</h1>
-        <p>Encuentra componentes informáticos de distintas tiendas</p>
+
+        <div class="cabecera">
+
+            <span class="subtitulo">
+                BUSCADOR ESPECIALIZADO EN HARDWARE
+            </span>
+
+            <h1>Component<span>Search</span></h1>
+
+            <p>
+                Encuentra y compara componentes informáticos
+                de distintas tiendas.
+            </p>
+
+            <div class="tiendas-cabecera">
+                <span>LDLC</span>
+                <span>MediaMarkt</span>
+            </div>
+
+        </div>
+
     </header>
 
     <main>
+
+        <!-- BUSCADOR -->
+
         <section class="busqueda">
+
             <h2>Buscar componentes</h2>
 
-            <form id="formulario-busqueda">
-                <input
-                    type="search"
-                    id="consulta"
-                    placeholder="Ej: Arctic, SSD, RTX..."
-                >
-
-                <select id="categoria">
-                    <option value="">Todas las categorías</option>
-                </select>
-
-                <input
-                    type="number"
-                    id="precio-min"
-                    placeholder="Precio mínimo (€)"
-                    min="0"
-                    step="0.01"
-                >
-
-                <input
-                    type="number"
-                    id="precio-max"
-                    placeholder="Precio máximo (€)"
-                    min="0"
-                    step="0.01"
-                >
-
-                <button type="submit">Buscar</button>
-            </form>
-        </section>
-
-        <section class="resultados">
-            <h2>Resultados</h2>
-
-            <p id="total-resultados">
-                Realiza una búsqueda para comenzar.
+            <p class="texto-secundario">
+                Encuentra los componentes que necesitas
+                y ajusta los resultados a tu presupuesto.
             </p>
 
-            <div id="lista-productos"></div>
+            <form id="formulario-busqueda">
+
+                <div class="campo campo-consulta">
+
+                    <label for="consulta">
+                        ¿Qué estás buscando?
+                    </label>
+
+                    <input
+                        type="search"
+                        id="consulta"
+                        placeholder="Ej: RTX 5060, Ryzen 7, SSD 1TB..."
+                    >
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="categoria">Categoría</label>
+
+                    <select id="categoria">
+                        <option value="">
+                            Todas las categorías
+                        </option>
+                    </select>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="marca">Marca</label>
+
+                    <select id="marca">
+                        <option value="">Todas las marcas</option>
+                    </select>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="fuente">Tienda</label>
+
+                    <select id="fuente">
+                        <option value="">Todas las tiendas</option>
+                    </select>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="precio-min">Precio mínimo</label>
+
+                    <input
+                        type="number"
+                        id="precio-min"
+                        placeholder="0 €"
+                        min="0"
+                        step="0.01"
+                    >
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="precio-max">Precio máximo</label>
+
+                    <input
+                        type="number"
+                        id="precio-max"
+                        placeholder="Sin límite"
+                        min="0"
+                        step="0.01"
+                    >
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="orden">Ordenar por</label>
+
+                    <select id="orden">
+
+                        <option value="relevancia">
+                            Relevancia
+                        </option>
+
+                        <option value="precio_asc">
+                            Menor precio
+                        </option>
+
+                        <option value="precio_desc">
+                            Mayor precio
+                        </option>
+
+                        <option value="valoracion">
+                            Mejor valoración
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="acciones-busqueda">
+
+                    <button type="button"
+                            id="limpiar-filtros"
+                            class="boton-secundario">
+
+                        Limpiar filtros
+
+                    </button>
+
+                    <button type="submit"
+                            class="boton-principal">
+
+                        Buscar componentes
+
+                    </button>
+
+                </div>
+
+            </form>
+
         </section>
+
+
+        <!-- RESULTADOS -->
+
+        <section class="resultados" id="resultados">
+
+            <div class="cabecera-resultados">
+
+                <h2>Resultados</h2>
+
+                <p id="total-resultados" role="status">
+                    Cargando productos...
+                </p>
+
+            </div>
+
+            <div id="lista-productos"></div>
+
+
+            <!-- PAGINACIÓN -->
+
+            <nav id="paginacion"
+                 aria-label="Paginación de resultados"
+                 hidden>
+
+                <button id="pagina-anterior"
+                        type="button"
+                        class="boton-secundario">
+
+                    ← Anterior
+
+                </button>
+
+                <span id="informacion-pagina"></span>
+
+                <button id="pagina-siguiente"
+                        type="button"
+                        class="boton-secundario">
+
+                    Siguiente →
+
+                </button>
+
+            </nav>
+
+        </section>
+
     </main>
 
-    <script src="{{ url_for('static', filename='buscador.js') }}"></script>
+    <footer>
+
+        <p>ComponentSearch · Recuperación de Información Web</p>
+
+        <p>
+            Los precios y la disponibilidad corresponden
+            a los datos recolectados y pueden variar.
+        </p>
+
+    </footer>
+
+    <script src="{{ url_for('static', filename='buscador.js') }}">
+    </script>
+
 </body>
+
 </html>

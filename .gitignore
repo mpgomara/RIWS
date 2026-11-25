@@ -1,0 +1,28 @@
+# Entornos virtuales de Python
+.venv/
+venv/
+env/
+.venv_antiguo/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Archivos compilados de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Archivos temporales
+*.log
+.scrapy/
+
+# Editores de código
+.vscode/
+.idea/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
