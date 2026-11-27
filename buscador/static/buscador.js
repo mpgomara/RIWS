@@ -513,3 +513,503 @@ async function iniciar() {
 }
 
 iniciar();
+
+// ==========================================
+// ASISTENTE DE INTELIGENCIA ARTIFICIAL
+// ==========================================
+
+const formularioIA = document.getElementById("formulario-ia");
+
+const botonIA = document.getElementById("generar-recomendacion");
+
+const estadoIA = document.getElementById("estado-ia");
+
+const mensajeIA = document.getElementById("mensaje-ia");
+
+const indicadorIA = document.getElementById("indicador-ia");
+
+const resultadoIA = document.getElementById("resultado-ia");
+
+let recomendacionEnProceso = false;
+
+
+// ==========================================
+// MOSTRAR ESTADO DEL LLM
+// ==========================================
+
+function mostrarEstadoIA(mensaje, cargando = true, error = false) {
+
+    estadoIA.hidden = false;
+
+    mensajeIA.textContent = mensaje;
+
+    indicadorIA.hidden = !cargando;
+
+    estadoIA.classList.toggle("estado-error", error);
+}
+
+
+// ==========================================
+// LIMPIAR RECOMENDACIONES ANTERIORES
+// ==========================================
+
+function limpiarResultadoIA() {
+
+    const contenedores = [
+        "recomendacion-principal",
+        "alternativas-ia",
+        "conclusion-ia",
+        "limitaciones-ia",
+        "tokens-ia"
+    ];
+
+    contenedores.forEach((id) => {
+
+        document.getElementById(id).replaceChildren();
+
+    });
+
+    resultadoIA.hidden = true;
+}
+
+
+// ==========================================
+// CREAR TARJETA DE RECOMENDACIÓN
+// ==========================================
+
+function crearTarjetaIA(producto, principal = false) {
+
+    // Reutilizar la tarjeta del buscador tradicional
+
+    const tarjeta = crearTarjeta({
+
+        ...producto,
+
+        categoria: producto.categoria
+            || document.getElementById("ia-categoria").value
+
+    });
+
+    tarjeta.classList.add("producto-ia");
+
+    if (principal) {
+
+        tarjeta.classList.add("producto-recomendado");
+
+    }
+
+    const justificacion = crearElemento(
+        "div",
+        "justificacion-ia"
+    );
+
+    const titulo = crearElemento(
+        "h4",
+        "",
+        "¿Por qué se recomienda?"
+    );
+
+    const texto = crearElemento(
+        "p",
+        "",
+        producto.justificacion || "Sin justificación disponible."
+    );
+
+    justificacion.append(titulo, texto);
+
+    const precio = tarjeta.querySelector(".precio");
+
+    tarjeta.insertBefore(justificacion, precio);
+
+    return tarjeta;
+}
+
+
+// ==========================================
+// MOSTRAR RESULTADO DEL LLM
+// ==========================================
+
+function mostrarResultadoIA(resultado) {
+
+    limpiarResultadoIA();
+
+    const principal = document.getElementById(
+        "recomendacion-principal"
+    );
+
+    const alternativas = document.getElementById(
+        "alternativas-ia"
+    );
+
+    const conclusion = document.getElementById(
+        "conclusion-ia"
+    );
+
+    const limitaciones = document.getElementById(
+        "limitaciones-ia"
+    );
+
+    const tokens = document.getElementById("tokens-ia");
+
+
+    // Recomendación principal
+
+    if (resultado.recomendacion_principal) {
+
+        principal.append(
+
+            crearElemento(
+                "h3",
+                "titulo-resultado-ia",
+                "Recomendación principal"
+            ),
+
+            crearTarjetaIA(
+                resultado.recomendacion_principal,
+                true
+            )
+
+        );
+
+    } else {
+
+        principal.appendChild(
+
+            crearElemento(
+                "p",
+                "texto-secundario",
+                "No se ha encontrado una recomendación principal suficientemente justificada."
+            )
+
+        );
+
+    }
+
+
+    // Alternativas
+
+    if (
+        Array.isArray(resultado.alternativas)
+        && resultado.alternativas.length > 0
+    ) {
+
+        alternativas.appendChild(
+
+            crearElemento(
+                "h3",
+                "titulo-resultado-ia",
+                "Otras alternativas"
+            )
+
+        );
+
+        const lista = crearElemento(
+            "div",
+            "lista-alternativas-ia"
+        );
+
+        resultado.alternativas.forEach((producto) => {
+
+            lista.appendChild(
+                crearTarjetaIA(producto)
+            );
+
+        });
+
+        alternativas.appendChild(lista);
+
+    }
+
+
+    // Conclusión
+
+    if (resultado.conclusion) {
+
+        conclusion.className = "bloque-informacion-ia";
+
+        conclusion.append(
+
+            crearElemento("h3", "", "Conclusión"),
+
+            crearElemento("p", "", resultado.conclusion)
+
+        );
+
+    }
+
+
+    // Limitaciones
+
+    if (
+        Array.isArray(resultado.limitaciones)
+        && resultado.limitaciones.length > 0
+    ) {
+
+        limitaciones.className = "bloque-informacion-ia";
+
+        limitaciones.appendChild(
+
+            crearElemento(
+                "h3",
+                "",
+                "Limitaciones de la recomendación"
+            )
+
+        );
+
+        const lista = document.createElement("ul");
+
+        resultado.limitaciones.forEach((limitacion) => {
+
+            lista.appendChild(
+
+                crearElemento("li", "", limitacion)
+
+            );
+
+        });
+
+        limitaciones.appendChild(lista);
+
+    }
+
+
+    // Consumo de tokens
+
+    if (resultado.tokens) {
+
+        tokens.textContent =
+            `Tokens utilizados: ${resultado.tokens.total}`;
+
+    }
+
+    resultadoIA.hidden = false;
+}
+
+
+// ==========================================
+// CONSULTAR ESTADO DE LA SOLICITUD
+// ==========================================
+
+async function esperarRecomendacion(solicitudId) {
+
+    const mensajes = {
+
+        pendiente:
+            "Solicitud recibida. Preparando recomendación...",
+
+        recuperando_productos:
+            "Buscando productos en Elasticsearch...",
+
+        generando_recomendacion:
+            "La inteligencia artificial está analizando los productos. Este proceso puede tardar varios minutos...",
+
+        procesando_respuesta:
+            "Procesando la recomendación generada..."
+
+    };
+
+    const inicio = Date.now();
+
+    const tiempoMaximo = 15 * 60 * 1000;
+
+    while (Date.now() - inicio < tiempoMaximo) {
+
+        const respuesta = await fetch(
+            `/api/recomendaciones/${encodeURIComponent(solicitudId)}`,
+            { cache: "no-store" }
+        );
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+
+            throw new Error(
+                datos.error || "No se pudo consultar la solicitud."
+            );
+
+        }
+
+        if (datos.estado === "completado") {
+
+            if (!datos.resultado) {
+
+                throw new Error(
+                    "No se recibió el resultado de la recomendación."
+                );
+
+            }
+
+            return datos.resultado;
+
+        }
+
+        if (datos.estado === "error") {
+
+            throw new Error(
+                datos.error || "Error generando la recomendación."
+            );
+
+        }
+
+        mostrarEstadoIA(
+
+            mensajes[datos.estado]
+                || "Procesando recomendación..."
+
+        );
+
+        // Esperar tres segundos antes de volver a consultar
+
+        await new Promise((resolve) => {
+
+            setTimeout(resolve, 3000);
+
+        });
+
+    }
+
+    throw new Error(
+        "Se ha superado el tiempo de espera. La solicitud podría seguir procesándose en el servidor."
+    );
+}
+
+
+// ==========================================
+// SOLICITAR RECOMENDACIÓN
+// ==========================================
+
+formularioIA.addEventListener("submit", async (evento) => {
+
+    evento.preventDefault();
+
+    if (recomendacionEnProceso) {
+        return;
+    }
+
+    const consulta = document.getElementById(
+        "ia-consulta"
+    ).value.trim();
+
+    const categoria = document.getElementById(
+        "ia-categoria"
+    ).value;
+
+    const presupuesto = Number(
+        document.getElementById("ia-presupuesto").value
+    );
+
+    if (
+        !consulta
+        || !categoria
+        || !Number.isFinite(presupuesto)
+        || presupuesto <= 0
+    ) {
+
+        mostrarEstadoIA(
+            "Completa correctamente todos los campos.",
+            false,
+            true
+        );
+
+        return;
+    }
+
+    recomendacionEnProceso = true;
+
+    botonIA.disabled = true;
+
+    botonIA.textContent = "Generando recomendación...";
+
+    const camposIA = formularioIA.querySelectorAll(
+        "input, select, textarea"
+    );
+
+    camposIA.forEach((campo) => {
+        campo.disabled = true;
+    });
+
+    limpiarResultadoIA();
+
+    mostrarEstadoIA("Iniciando solicitud...");
+
+    try {
+
+        const respuesta = await fetch(
+            "/api/recomendaciones",
+            {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    consulta: consulta,
+
+                    categoria: categoria,
+
+                    presupuesto: presupuesto
+
+                })
+
+            }
+        );
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+
+            throw new Error(
+                datos.error || "No se pudo iniciar la recomendación."
+            );
+
+        }
+
+        const resultado = await esperarRecomendacion(datos.id);
+
+        mostrarResultadoIA(resultado);
+
+        mostrarEstadoIA(
+            "Recomendación generada correctamente.",
+            false
+        );
+
+    } catch (error) {
+
+        console.error("Error del asistente IA:", error);
+
+        mostrarEstadoIA(
+            error.message,
+            false,
+            true
+        );
+
+    } finally {
+
+        recomendacionEnProceso = false;
+
+        botonIA.disabled = false;
+
+        botonIA.textContent = "✦ Generar recomendación";
+
+        camposIA.forEach((campo) => {
+            campo.disabled = false;
+        });
+
+    }
+
+});
+
+
+// ==========================================
+// CARGAR CATEGORÍAS DEL ASISTENTE
+// ==========================================
+
+cargarFiltro(
+    "/api/categorias",
+    "ia-categoria",
+    "categorias"
+);

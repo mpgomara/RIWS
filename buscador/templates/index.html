@@ -179,7 +179,121 @@
             </form>
 
         </section>
+        <!-- ASISTENTE DE INTELIGENCIA ARTIFICIAL -->
 
+        <section class="asistente-ia" id="asistente-ia">
+
+            <div class="cabecera-ia">
+
+                <span class="etiqueta-ia">
+                    INTELIGENCIA ARTIFICIAL
+                </span>
+
+                <h2>Asistente de componentes</h2>
+
+                <p class="texto-secundario">
+                    Describe tus necesidades y obtén recomendaciones
+                    personalizadas utilizando los productos de nuestro catálogo.
+                </p>
+
+            </div>
+
+            <form id="formulario-ia">
+
+                <div class="campo">
+
+                    <label for="ia-categoria">Categoría</label>
+
+                    <select id="ia-categoria" required>
+
+                        <option value="">
+                            Selecciona una categoría
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="ia-presupuesto">
+                        Presupuesto máximo (€)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="ia-presupuesto"
+                        placeholder="Ej: 500"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                </div>
+
+                <div class="campo campo-consulta">
+
+                    <label for="ia-consulta">
+                        ¿Qué necesitas?
+                    </label>
+
+                    <textarea
+                        id="ia-consulta"
+                        rows="4"
+                        maxlength="1000"
+                        placeholder="Ej: Busco una tarjeta gráfica para jugar a 1440p con una buena relación calidad-precio."
+                        required
+                    ></textarea>
+
+                </div>
+
+                <div class="acciones-busqueda">
+
+                    <button
+                        type="submit"
+                        id="generar-recomendacion"
+                        class="boton-principal"
+                    >
+                        ✦ Generar recomendación
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p class="aviso-ia">
+                Las recomendaciones son generadas mediante IA.
+                Comprueba las especificaciones y la compatibilidad
+                antes de comprar.
+            </p>
+
+            <!-- ESTADO DEL PROCESAMIENTO -->
+
+            <div id="estado-ia" class="estado-ia" role="status" hidden>
+
+                <span id="indicador-ia" class="indicador-ia"></span>
+
+                <span id="mensaje-ia"></span>
+
+            </div>
+
+            <!-- RESULTADO DE LA RECOMENDACIÓN -->
+
+            <div id="resultado-ia" hidden>
+
+                <div id="recomendacion-principal"></div>
+
+                <div id="alternativas-ia"></div>
+
+                <div id="conclusion-ia"></div>
+
+                <div id="limitaciones-ia"></div>
+
+                <p id="tokens-ia" class="tokens-ia"></p>
+
+            </div>
+
+        </section>
 
         <!-- RESULTADOS -->
 

@@ -1,0 +1,62 @@
+{
+    "recomendacion_principal": {
+        "referencia": "P2",
+        "id": "4edcac423664db0b3fb1beb8bd3e0c18acc3ce9971eb431eb44cee847a47e205",
+        "titulo": "Tarjeta gráfica - ZOTAC RTX 5050 Twin Edge OC White Edition, GDDR6, PCI Express 5.0 x8",
+        "texto": "Tarjeta gráfica | ZOTAC RTX 5050 Twin Edge OC White Edition, GDDR6, PCI Express 5.0 x8 Tarjetas gráficas al mejor precio solo en MediaMarkt",
+        "marca": "ZOTAC",
+        "precio": 477.57,
+        "moneda": "EUR",
+        "fuente": "mediamarkt.es",
+        "disponibilidad": "InStock",
+        "valoracion": null,
+        "num_opiniones": null,
+        "url": "https://www.mediamarkt.es/es/product/_tarjeta-grafica-zotac-rtx-5050-twin-edge-oc-white-edition-gddr6-pci-express-50-x8-160383838.html",
+        "imagen": "https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MP_160383839/fee_786_587_png",
+        "justificacion": "La ZOTAC RTX 5050 Twin Edge OC White Edition ofrece un buen equilibrio entre rendimiento y precio para jugar a 1440p, estando cerca del presupuesto máximo."
+    },
+    "alternativas": [
+        {
+            "referencia": "P1",
+            "id": "4d665a7904243630e428fe95f6354fa9b9a920d98d7afb5b863fa80544ca6941",
+            "titulo": "Tarjeta gráfica - INNO3D N30502-08D6-1711VA41, GDDR6, PCI Express 4.0",
+            "texto": "Tarjeta gráfica | INNO3D N30502-08D6-1711VA41, GDDR6, PCI Express 4.0 Tarjetas gráficas al mejor precio solo en MediaMarkt",
+            "marca": "INNO3D",
+            "precio": 488.22,
+            "moneda": "EUR",
+            "fuente": "mediamarkt.es",
+            "disponibilidad": "InStock",
+            "valoracion": null,
+            "num_opiniones": null,
+            "url": "https://www.mediamarkt.es/es/product/_tarjeta-grafica-inno3d-n30502-08d6-1711va41-gddr6-pci-express-40-133568624.html",
+            "imagen": "https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MP_142982820/fee_786_587_png",
+            "justificacion": "La INNO3D N30502-08D6-1711VA41 es otra opción con un precio similar a la recomendación principal, ofreciendo también un buen rendimiento para juegos en 1440p."
+        },
+        {
+            "referencia": "P10",
+            "id": "3eac6de57ebb7398fd3b134ae673d78225172164238fea16279fd08deac5c68f",
+            "titulo": "Tarjeta Gráfica - ZOTAC VGA RTX 3050 TWIN EDGE OC 6GB, GDDR6, PCI Express 4.0 x8",
+            "texto": "Tarjeta Gráfica | ZOTAC VGA RTX 3050 TWIN EDGE OC 6GB, GDDR6, PCI Express 4.0 x8 Tarjetas gráficas al mejor precio solo en MediaMarkt",
+            "marca": "ZOTAC",
+            "precio": 336.3,
+            "moneda": "EUR",
+            "fuente": "mediamarkt.es",
+            "disponibilidad": "InStock",
+            "valoracion": null,
+            "num_opiniones": null,
+            "url": "https://www.mediamarkt.es/es/product/_tarjeta-grafica-zotac-vga-rtx-3050-twin-edge-oc-6gb-gddr6-pci-express-40-x8-172560538.html",
+            "imagen": "https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MP_172560540/fee_786_587_png",
+            "justificacion": "La ZOTAC VGA RTX 3050 TWIN EDGE OC 6GB es una alternativa más asequible con un buen rendimiento para juegos en Full HD y podría ser suficiente para 1440p dependiendo del juego y configuraciones."
+        }
+    ],
+    "conclusion": "Se han encontrado varias opciones de tarjetas gráficas que podrían cumplir con los requisitos para jugar a 1440p dentro del presupuesto de 500 euros. La ZOTAC RTX 5050 Twin Edge OC White Edition se considera la recomendación principal por su equilibrio entre rendimiento y precio.",
+    "limitaciones": [
+        "No se dispone de información detallada sobre el rendimiento específico de cada tarjeta gráfica en juegos a 1440p.",
+        "La compatibilidad con la placa base y otros componentes del sistema no ha sido considerada."
+    ],
+    "tokens": {
+        "entrada": 2311,
+        "salida": 318,
+        "total": 2629
+    }
+}

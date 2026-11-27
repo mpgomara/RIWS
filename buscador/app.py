@@ -1,8 +1,25 @@
 
 import math
+import os
+import sys
 
+from pathlib import Path
 from flask import Flask, jsonify, request, render_template
 from elasticsearch import Elasticsearch
+
+
+# Permitir importar los módulos de la carpeta LLM
+RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
+
+if str(RAIZ_PROYECTO) not in sys.path:
+    sys.path.insert(0, str(RAIZ_PROYECTO))
+
+
+from LLM.servicio_recomendacion import (
+    crear_solicitud,
+    consultar_solicitud
+)
+
 
 app = Flask(__name__)
 
@@ -331,8 +348,134 @@ def buscar_productos():
 
 
 # ==========================================
-# 7. INICIAR SERVIDOR
+# 7. GENERAR RECOMENDACIÓN CON IA
+# ==========================================
+
+@app.route("/api/recomendaciones", methods=["POST"])
+def generar_recomendacion():
+
+    datos = request.get_json(silent=True)
+
+    if not isinstance(datos, dict):
+
+        return jsonify({
+            "error": "El cuerpo de la petición debe ser JSON."
+        }), 400
+
+    consulta = datos.get("consulta", "")
+    categoria = datos.get("categoria", "")
+
+    # Validar consulta y categoría
+
+    if not isinstance(consulta, str) or not isinstance(categoria, str):
+
+        return jsonify({
+            "error": "Consulta o categoría inválida."
+        }), 400
+
+    consulta = consulta.strip()
+    categoria = categoria.strip()
+
+    if not consulta or not categoria:
+
+        return jsonify({
+            "error": "Debes indicar una consulta y una categoría."
+        }), 400
+
+    if len(consulta) > 1000:
+
+        return jsonify({
+            "error": "La consulta es demasiado larga."
+        }), 400
+
+    # Validar presupuesto
+
+    try:
+
+        presupuesto = float(datos.get("presupuesto"))
+
+    except (ValueError, TypeError, OverflowError):
+
+        return jsonify({
+            "error": "El presupuesto no es válido."
+        }), 400
+
+    if not math.isfinite(presupuesto) or presupuesto <= 0:
+
+        return jsonify({
+            "error": "El presupuesto debe ser mayor que cero."
+        }), 400
+
+    # Comprobar configuración del servicio de IA
+
+    if not os.environ.get("IRLAB_API_KEY"):
+
+        return jsonify({
+            "error": "El servicio de IA no está configurado."
+        }), 503
+
+    # Crear solicitud en segundo plano
+
+    try:
+
+        solicitud_id = crear_solicitud(
+            consulta,
+            categoria,
+            presupuesto
+        )
+
+        return jsonify({
+            "id": solicitud_id,
+            "estado": "pendiente"
+        }), 202
+
+    except RuntimeError as error:
+
+        return jsonify({
+            "error": str(error)
+        }), 429
+
+    except Exception:
+
+        app.logger.exception(
+            "Error creando la recomendación"
+        )
+
+        return jsonify({
+            "error": "No se pudo iniciar la recomendación."
+        }), 500
+
+
+# ==========================================
+# 8. CONSULTAR ESTADO DE LA RECOMENDACIÓN
+# ==========================================
+
+@app.route(
+    "/api/recomendaciones/<solicitud_id>",
+    methods=["GET"]
+)
+def obtener_recomendacion(solicitud_id):
+
+    solicitud = consultar_solicitud(solicitud_id)
+
+    if solicitud is None:
+
+        return jsonify({
+            "error": "La solicitud no existe."
+        }), 404
+
+    return jsonify(solicitud)
+
+
+# ==========================================
+# 9. INICIAR SERVIDOR
 # ==========================================
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+
+    app.run(
+        debug=True,
+        port=5000,
+        threaded=True,
+        use_reloader=False
+    )
