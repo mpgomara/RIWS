@@ -539,6 +539,7 @@ let recomendacionEnProceso = false;
 
 function mostrarEstadoIA(mensaje, cargando = true, error = false) {
 
+    document.getElementById("vacio-ia").hidden = true;
     estadoIA.hidden = false;
 
     mensajeIA.textContent = mensaje;
@@ -1013,3 +1014,22 @@ cargarFiltro(
     "ia-categoria",
     "categorias"
 );
+
+
+// Navegación visual: conserva los formularios y las solicitudes en curso.
+const modoNormal = document.getElementById("modo-normal");
+const modoIA = document.getElementById("modo-ia");
+
+function cambiarModo(esIA) {
+    document.getElementById("panel-normal").hidden = esIA;
+    document.getElementById("resultados").hidden = esIA;
+    document.getElementById("asistente-ia").hidden = !esIA;
+    document.getElementById("resultados-asistente").hidden = !esIA;
+    modoNormal.classList.toggle("activo", !esIA);
+    modoIA.classList.toggle("activo", esIA);
+    modoNormal.setAttribute("aria-pressed", String(!esIA));
+    modoIA.setAttribute("aria-pressed", String(esIA));
+}
+
+modoNormal.addEventListener("click", () => cambiarModo(false));
+modoIA.addEventListener("click", () => cambiarModo(true));

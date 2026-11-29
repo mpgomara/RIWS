@@ -1,361 +1,72 @@
-
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ComponentSearch | Buscador de componentes</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='estilos.css') }}">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
 </head>
-
 <body>
-
     <header>
-
         <div class="cabecera">
-
-            <span class="subtitulo">
-                BUSCADOR ESPECIALIZADO EN HARDWARE
-            </span>
-
+            <span class="subtitulo">BUSCADOR ESPECIALIZADO EN HARDWARE</span>
             <h1>Component<span>Search</span></h1>
-
-            <p>
-                Encuentra y compara componentes informáticos
-                de distintas tiendas.
-            </p>
-
-            <div class="tiendas-cabecera">
-                <span>LDLC</span>
-                <span>MediaMarkt</span>
-            </div>
-
+            <p>Encuentra y compara componentes informáticos de distintas tiendas.</p>
+            <div class="tiendas-cabecera"><span>LDLC</span><span>MediaMarkt</span></div>
         </div>
-
     </header>
-
     <main>
-
-        <!-- BUSCADOR -->
-
-        <section class="busqueda">
-
-            <h2>Buscar componentes</h2>
-
-            <p class="texto-secundario">
-                Encuentra los componentes que necesitas
-                y ajusta los resultados a tu presupuesto.
-            </p>
-
-            <form id="formulario-busqueda">
-
-                <div class="campo campo-consulta">
-
-                    <label for="consulta">
-                        ¿Qué estás buscando?
-                    </label>
-
-                    <input
-                        type="search"
-                        id="consulta"
-                        placeholder="Ej: RTX 5060, Ryzen 7, SSD 1TB..."
-                    >
-
-                </div>
-
-                <div class="campo">
-
-                    <label for="categoria">Categoría</label>
-
-                    <select id="categoria">
-                        <option value="">
-                            Todas las categorías
-                        </option>
-                    </select>
-
-                </div>
-
-                <div class="campo">
-
-                    <label for="marca">Marca</label>
-
-                    <select id="marca">
-                        <option value="">Todas las marcas</option>
-                    </select>
-
-                </div>
-
-                <div class="campo">
-
-                    <label for="fuente">Tienda</label>
-
-                    <select id="fuente">
-                        <option value="">Todas las tiendas</option>
-                    </select>
-
-                </div>
-
-                <div class="campo">
-
-                    <label for="precio-min">Precio mínimo</label>
-
-                    <input
-                        type="number"
-                        id="precio-min"
-                        placeholder="0 €"
-                        min="0"
-                        step="0.01"
-                    >
-
-                </div>
-
-                <div class="campo">
-
-                    <label for="precio-max">Precio máximo</label>
-
-                    <input
-                        type="number"
-                        id="precio-max"
-                        placeholder="Sin límite"
-                        min="0"
-                        step="0.01"
-                    >
-
-                </div>
-
-                <div class="campo">
-
-                    <label for="orden">Ordenar por</label>
-
-                    <select id="orden">
-
-                        <option value="relevancia">
-                            Relevancia
-                        </option>
-
-                        <option value="precio_asc">
-                            Menor precio
-                        </option>
-
-                        <option value="precio_desc">
-                            Mayor precio
-                        </option>
-
-                        <option value="valoracion">
-                            Mejor valoración
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <div class="acciones-busqueda">
-
-                    <button type="button"
-                            id="limpiar-filtros"
-                            class="boton-secundario">
-
-                        Limpiar filtros
-
-                    </button>
-
-                    <button type="submit"
-                            class="boton-principal">
-
-                        Buscar componentes
-
-                    </button>
-
-                </div>
-
-            </form>
-
+        <section class="busqueda panel-buscador">
+            <div class="modos-busqueda" role="group" aria-label="Modo de búsqueda">
+                <button type="button" id="modo-normal" class="modo activo" aria-pressed="true" aria-controls="panel-normal resultados">Buscar componentes</button>
+                <button type="button" id="modo-ia" class="modo" aria-pressed="false" aria-controls="asistente-ia resultados-asistente">✦ Asistente IA</button>
+            </div>
+            <div id="panel-normal">
+                <p class="texto-secundario">Encuentra los componentes que necesitas y ajusta los resultados a tu presupuesto.</p>
+                <form id="formulario-busqueda">
+                    <div class="campo campo-consulta">
+                        <label for="consulta">¿Qué estás buscando?</label>
+                        <input type="search" id="consulta" placeholder="Ej: RTX 5060, Ryzen 7, SSD 1TB...">
+                    </div>
+                    <div class="campo"><label for="categoria">Categoría</label><select id="categoria"><option value="">Todas las categorías</option></select></div>
+                    <div class="campo"><label for="marca">Marca</label><select id="marca"><option value="">Todas las marcas</option></select></div>
+                    <div class="campo"><label for="fuente">Tienda</label><select id="fuente"><option value="">Todas las tiendas</option></select></div>
+                    <div class="campo"><label for="precio-min">Precio mínimo</label><input type="number" id="precio-min" placeholder="0 €" min="0" step="0.01"></div>
+                    <div class="campo"><label for="precio-max">Precio máximo</label><input type="number" id="precio-max" placeholder="Sin límite" min="0" step="0.01"></div>
+                    <div class="campo"><label for="orden">Ordenar por</label><select id="orden"><option value="relevancia">Relevancia</option><option value="precio_asc">Menor precio</option><option value="precio_desc">Mayor precio</option><option value="valoracion">Mejor valoración</option></select></div>
+                    <div class="acciones-busqueda"><button type="button" id="limpiar-filtros" class="boton-secundario">Limpiar filtros</button><button type="submit" class="boton-principal">Buscar componentes</button></div>
+                </form>
+            </div>
+            <div id="asistente-ia" hidden>
+                <p class="texto-secundario">Describe tus necesidades y obtén recomendaciones basadas en nuestro catálogo.</p>
+                <form id="formulario-ia">
+                    <div class="campo campo-consulta"><label for="ia-consulta">¿Qué necesitas?</label><textarea id="ia-consulta" rows="3" maxlength="1000" placeholder="Ej: Busco una tarjeta gráfica para jugar a 1440p con una buena relación calidad-precio." required></textarea></div>
+                    <div class="campo"><label for="ia-categoria">Categoría</label><select id="ia-categoria" required><option value="">Selecciona una categoría</option></select></div>
+                    <div class="campo"><label for="ia-presupuesto">Presupuesto máximo (€)</label><input type="number" id="ia-presupuesto" placeholder="Ej: 500" min="0.01" step="0.01" required></div>
+                    <div class="acciones-busqueda"><button type="submit" id="generar-recomendacion" class="boton-principal">✦ Generar recomendación</button></div>
+                </form>
+                <p class="aviso-ia">La IA puede tardar unos minutos. Comprueba las especificaciones y la compatibilidad antes de comprar.</p>
+            </div>
         </section>
-        <!-- ASISTENTE DE INTELIGENCIA ARTIFICIAL -->
-
-        <section class="asistente-ia" id="asistente-ia">
-
-            <div class="cabecera-ia">
-
-                <span class="etiqueta-ia">
-                    INTELIGENCIA ARTIFICIAL
-                </span>
-
-                <h2>Asistente de componentes</h2>
-
-                <p class="texto-secundario">
-                    Describe tus necesidades y obtén recomendaciones
-                    personalizadas utilizando los productos de nuestro catálogo.
-                </p>
-
-            </div>
-
-            <form id="formulario-ia">
-
-                <div class="campo">
-
-                    <label for="ia-categoria">Categoría</label>
-
-                    <select id="ia-categoria" required>
-
-                        <option value="">
-                            Selecciona una categoría
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <div class="campo">
-
-                    <label for="ia-presupuesto">
-                        Presupuesto máximo (€)
-                    </label>
-
-                    <input
-                        type="number"
-                        id="ia-presupuesto"
-                        placeholder="Ej: 500"
-                        min="0.01"
-                        step="0.01"
-                        required
-                    >
-
-                </div>
-
-                <div class="campo campo-consulta">
-
-                    <label for="ia-consulta">
-                        ¿Qué necesitas?
-                    </label>
-
-                    <textarea
-                        id="ia-consulta"
-                        rows="4"
-                        maxlength="1000"
-                        placeholder="Ej: Busco una tarjeta gráfica para jugar a 1440p con una buena relación calidad-precio."
-                        required
-                    ></textarea>
-
-                </div>
-
-                <div class="acciones-busqueda">
-
-                    <button
-                        type="submit"
-                        id="generar-recomendacion"
-                        class="boton-principal"
-                    >
-                        ✦ Generar recomendación
-                    </button>
-
-                </div>
-
-            </form>
-
-            <p class="aviso-ia">
-                Las recomendaciones son generadas mediante IA.
-                Comprueba las especificaciones y la compatibilidad
-                antes de comprar.
-            </p>
-
-            <!-- ESTADO DEL PROCESAMIENTO -->
-
-            <div id="estado-ia" class="estado-ia" role="status" hidden>
-
-                <span id="indicador-ia" class="indicador-ia"></span>
-
-                <span id="mensaje-ia"></span>
-
-            </div>
-
-            <!-- RESULTADO DE LA RECOMENDACIÓN -->
-
-            <div id="resultado-ia" hidden>
-
-                <div id="recomendacion-principal"></div>
-
-                <div id="alternativas-ia"></div>
-
-                <div id="conclusion-ia"></div>
-
-                <div id="limitaciones-ia"></div>
-
-                <p id="tokens-ia" class="tokens-ia"></p>
-
-            </div>
-
-        </section>
-
-        <!-- RESULTADOS -->
-
         <section class="resultados" id="resultados">
-
-            <div class="cabecera-resultados">
-
-                <h2>Resultados</h2>
-
-                <p id="total-resultados" role="status">
-                    Cargando productos...
-                </p>
-
-            </div>
-
+            <div class="cabecera-resultados"><h2>Resultados de búsqueda</h2><p id="total-resultados" role="status">Cargando productos...</p></div>
             <div id="lista-productos"></div>
-
-
-            <!-- PAGINACIÓN -->
-
-            <nav id="paginacion"
-                 aria-label="Paginación de resultados"
-                 hidden>
-
-                <button id="pagina-anterior"
-                        type="button"
-                        class="boton-secundario">
-
-                    ← Anterior
-
-                </button>
-
+            <nav id="paginacion" aria-label="Paginación de resultados" hidden>
+                <button id="pagina-anterior" type="button" class="boton-secundario">← Anterior</button>
                 <span id="informacion-pagina"></span>
-
-                <button id="pagina-siguiente"
-                        type="button"
-                        class="boton-secundario">
-
-                    Siguiente →
-
-                </button>
-
+                <button id="pagina-siguiente" type="button" class="boton-secundario">Siguiente →</button>
             </nav>
-
         </section>
-
+        <section class="resultados" id="resultados-asistente" hidden>
+            <h2>Recomendaciones personalizadas</h2>
+            <div id="vacio-ia" class="vacio-ia"><span aria-hidden="true">✦</span><h3>Encuentra tu componente ideal</h3><p>Describe lo que necesitas para comparar las opciones de nuestro catálogo.</p></div>
+            <div id="estado-ia" class="estado-ia" role="status" hidden><span id="indicador-ia" class="indicador-ia" aria-hidden="true"></span><span id="mensaje-ia"></span></div>
+            <div id="resultado-ia" hidden>
+                <div id="recomendacion-principal"></div><div id="alternativas-ia"></div><div id="conclusion-ia"></div><div id="limitaciones-ia"></div><p id="tokens-ia" class="tokens-ia"></p>
+            </div>
+        </section>
     </main>
-
-    <footer>
-
-        <p>ComponentSearch · Recuperación de Información Web</p>
-
-        <p>
-            Los precios y la disponibilidad corresponden
-            a los datos recolectados y pueden variar.
-        </p>
-
-    </footer>
-
-    <script src="{{ url_for('static', filename='buscador.js') }}">
-    </script>
-
+    <footer><p>ComponentSearch · Recuperación de Información Web</p><p>Los precios y la disponibilidad corresponden a los datos recolectados y pueden variar.</p></footer>
+    <script src="{{ url_for('static', filename='buscador.js') }}"></script>
 </body>
-
 </html>

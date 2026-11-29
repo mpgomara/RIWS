@@ -1,5 +1,6 @@
 import os
 import time
+import json
 import threading
 
 from pathlib import Path
@@ -66,6 +67,8 @@ def ejecutar_batch(carpeta):
 
     archivo_entrada = carpeta / "input.jsonl"
     archivo_salida = carpeta / "output.jsonl"
+    archivo_errores = carpeta / "errores.jsonl"
+    archivo_batch = carpeta / "batch.json"
 
     with archivo_entrada.open("rb") as archivo:
 
@@ -78,6 +81,13 @@ def ejecutar_batch(carpeta):
         input_file_id=subido.id,
         endpoint="/v1/chat/completions",
         completion_window="24h"
+    )
+
+    print(f"Batch creado: {batch.id}")
+
+    archivo_batch.write_text(
+        batch.model_dump_json(indent=2),
+        encoding="utf-8"
     )
 
     estados_terminales = {
@@ -106,6 +116,35 @@ def ejecutar_batch(carpeta):
 
         batch = client.batches.retrieve(batch.id)
 
+        print(f"Estado del batch: {batch.status}")
+
+    # Guardar información final del lote
+    archivo_batch.write_text(
+        batch.model_dump_json(indent=2),
+        encoding="utf-8"
+    )
+
+    print(f"Estado final: {batch.status}")
+    print(f"Peticiones: {batch.request_counts}")
+
+    # Descargar los errores devueltos por IRLab
+    if batch.error_file_id:
+
+        errores = client.files.content(
+            batch.error_file_id
+        ).text
+
+        archivo_errores.write_text(
+            errores,
+            encoding="utf-8"
+        )
+
+        if errores.strip():
+            print(
+                f"IRLab devolvió errores. "
+                f"Consultar: {archivo_errores}"
+            )
+
     if batch.status != "completed":
 
         raise RuntimeError(
@@ -115,7 +154,8 @@ def ejecutar_batch(carpeta):
     if not batch.output_file_id:
 
         raise RuntimeError(
-            "IRLab no devolvió un archivo de resultados."
+            "IRLab no devolvió un archivo de resultados. "
+            "Consultar batch.json y errores.jsonl."
         )
 
     salida = client.files.content(
@@ -125,6 +165,50 @@ def ejecutar_batch(carpeta):
     archivo_salida.write_text(
         salida,
         encoding="utf-8"
+    )
+
+    # Comprobar que el archivo contiene una respuesta
+    if not salida.strip():
+
+        raise RuntimeError(
+            "IRLab devolvió un archivo de resultados vacío. "
+            "Consultar batch.json y errores.jsonl."
+        )
+
+    # Comprobar que existe una respuesta HTTP correcta
+    respuestas_validas = 0
+
+    for linea in salida.splitlines():
+
+        if not linea.strip():
+            continue
+
+        registro = json.loads(linea)
+
+        respuesta = registro.get("response") or {}
+
+        if (
+            respuesta.get("status_code") == 200
+            and not registro.get("error")
+        ):
+            respuestas_validas += 1
+
+        else:
+            print(
+                "Petición individual fallida:",
+                registro.get("custom_id"),
+                respuesta.get("status_code")
+            )
+
+    if respuestas_validas == 0:
+
+        raise RuntimeError(
+            "El lote no contiene respuestas correctas. "
+            "Consultar output.jsonl y errores.jsonl."
+        )
+
+    print(
+        f"Respuestas válidas recibidas: {respuestas_validas}"
     )
 
 
